@@ -1,0 +1,1150 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Arta Hendrawan — Web Developer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Caveat:wght@500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              cream: "#EFE7D8",
+              paper: "#FBF7EE",
+              ink: "#2B2420",
+              inksoft: "#6B6156",
+              brick: "#A2472F",
+              olive: "#6B7350",
+              line: "#DCD1B8",
+            },
+            fontFamily: {
+              display: ["Fraunces", "serif"],
+              body: ["Inter", "sans-serif"],
+              mono: ['"JetBrains Mono"', "monospace"],
+              hand: ["Caveat", "cursive"],
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        background-color: #efe7d8;
+        background-image: radial-gradient(
+          circle at 1px 1px,
+          rgba(43, 36, 32, 0.05) 1px,
+          transparent 0
+        );
+        background-size: 22px 22px;
+      }
+      .reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        transition:
+          opacity 0.7s ease,
+          transform 0.7s ease;
+      }
+      .reveal.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      .hairline {
+        border-color: #dcd1b8;
+      }
+      .note {
+        font-family: "Caveat", cursive;
+        color: #a2472f;
+        transform: rotate(-3deg);
+      }
+      ::selection {
+        background: #a2472f;
+        color: #fbf7ee;
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 2px solid #a2472f;
+        outline-offset: 3px;
+      }
+
+      /* ---- Hero photo: tilt frame ---- */
+      .tilt-wrap {
+        perspective: 1200px;
+      }
+      .tilt-card {
+        transform-style: preserve-3d;
+        transition: transform 0.15s ease-out;
+        will-change: transform;
+      }
+      .tilt-photo {
+        transform: translateZ(20px);
+      }
+      .tilt-shadow {
+        transition:
+          transform 0.15s ease-out,
+          opacity 0.15s ease-out;
+      }
+
+      /* frame border draws itself on load */
+      .frame-line {
+        stroke-dasharray: 900;
+        stroke-dashoffset: 900;
+        animation: draw 1.8s cubic-bezier(0.65, 0, 0.35, 1) 0.3s forwards;
+      }
+      @keyframes draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+
+      /* floating orbit dots around photo */
+      .orbit-dot {
+        animation: orbit 9s linear infinite;
+        transform-origin: center;
+      }
+      .orbit-dot-rev {
+        animation: orbit-rev 13s linear infinite;
+        transform-origin: center;
+      }
+      @keyframes orbit {
+        from {
+          transform: rotate(0deg) translateX(0);
+        }
+        to {
+          transform: rotate(360deg) translateX(0);
+        }
+      }
+      @keyframes orbit-rev {
+        from {
+          transform: rotate(360deg) translateX(0);
+        }
+        to {
+          transform: rotate(0deg) translateX(0);
+        }
+      }
+
+      .bob {
+        animation: bob 4.5s ease-in-out infinite;
+      }
+      .bob-slow {
+        animation: bob 6.5s ease-in-out infinite;
+        animation-delay: 0.8s;
+      }
+      @keyframes bob {
+        0%,
+        100% {
+          transform: translateY(0) rotate(-3deg);
+        }
+        50% {
+          transform: translateY(-10px) rotate(2deg);
+        }
+      }
+
+      .spin-slow {
+        animation: spin 18s linear infinite;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* letter-by-letter reveal */
+      .char {
+        display: inline-block;
+        opacity: 0;
+        transform: translateY(60%) rotate(4deg);
+        animation: charIn 0.7s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+      }
+      @keyframes charIn {
+        to {
+          opacity: 1;
+          transform: translateY(0) rotate(0);
+        }
+      }
+
+      .fade-up {
+        opacity: 0;
+        transform: translateY(18px);
+        animation: fadeUp 0.8s ease forwards;
+      }
+      @keyframes fadeUp {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* magnetic tag hover */
+      .tag-hop {
+        transition:
+          transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+          background-color 0.25s ease,
+          color 0.25s ease,
+          border-color 0.25s ease;
+      }
+      .tag-hop:hover {
+        transform: translateY(-4px) scale(1.06) rotate(-2deg);
+      }
+
+      /* project image zoom + shine */
+      .proj-frame {
+        overflow: hidden;
+        position: relative;
+      }
+      .proj-frame::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          115deg,
+          transparent 40%,
+          rgba(255, 255, 255, 0.5) 50%,
+          transparent 60%
+        );
+        transform: translateX(-120%);
+        transition: transform 0.8s ease;
+      }
+      .proj-frame:hover::after {
+        transform: translateX(120%);
+      }
+      .proj-frame:hover .proj-mark {
+        transform: scale(1.08) rotate(-2deg);
+        color: rgba(162, 71, 47, 0.35);
+      }
+      .proj-mark {
+        transition:
+          transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1),
+          color 0.5s ease;
+      }
+
+      /* timeline dot pulse */
+      .tl-dot {
+        position: relative;
+      }
+      .tl-dot::before {
+        content: "";
+        position: absolute;
+        inset: -6px;
+        border-radius: 9999px;
+        border: 1px solid rgba(162, 71, 47, 0.4);
+        opacity: 0;
+        transform: scale(0.6);
+        transition:
+          opacity 0.4s ease,
+          transform 0.4s ease;
+      }
+      .tl-item:hover .tl-dot::before {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      /* underline draw on link hover */
+      .link-draw {
+        position: relative;
+      }
+      .link-draw::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -2px;
+        height: 1px;
+        width: 100%;
+        background: currentColor;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      .link-draw:hover::after {
+        transform: scaleX(1);
+      }
+
+      /* cursor dot */
+      #cursorDot {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 10px;
+        height: 10px;
+        border-radius: 9999px;
+        background: #a2472f;
+        pointer-events: none;
+        z-index: 9999;
+        mix-blend-mode: normal;
+        transform: translate(-50%, -50%);
+        transition:
+          transform 0.12s ease,
+          opacity 0.2s ease;
+        opacity: 0;
+      }
+      #cursorDot.show {
+        opacity: 0.7;
+      }
+      #cursorDot.grow {
+        transform: translate(-50%, -50%) scale(3);
+        opacity: 0.18;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        .reveal,
+        .fade-up,
+        .char {
+          opacity: 1;
+          transform: none;
+          animation: none;
+        }
+        .bob,
+        .bob-slow,
+        .spin-slow,
+        .orbit-dot,
+        .orbit-dot-rev,
+        .frame-line {
+          animation: none;
+        }
+        .tilt-card {
+          transition: none;
+        }
+      }
+      /* ---- Mobile sidebar menu ---- */
+      #menuBtn.is-open .burger-top {
+        transform: translateY(6px) rotate(45deg);
+      }
+      #menuBtn.is-open .burger-mid {
+        opacity: 0;
+      }
+      #menuBtn.is-open .burger-bot {
+        transform: translateY(-6px) rotate(-45deg);
+      }
+
+      #mobileMenu.is-open {
+        transform: translateX(0);
+      }
+      #menuOverlay.is-open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .side-link {
+        opacity: 0;
+        transform: translateX(24px);
+        transition:
+          opacity 0.45s ease,
+          transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1),
+          color 0.25s ease;
+      }
+      #mobileMenu.is-open .side-link {
+        opacity: 1;
+        transform: translateX(0);
+        transition-delay: calc(var(--i, 0) * 70ms + 150ms);
+      }
+      .side-link:active,
+      .side-link:hover {
+        color: #a2472f;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #mobileMenu,
+        #menuOverlay,
+        .side-link,
+        #menuBtn .burger-top,
+        #menuBtn .burger-mid,
+        #menuBtn .burger-bot {
+          transition: none !important;
+        }
+      }
+      /* ---- Project title hover ---- */
+      .proj-title {
+        position: relative;
+        cursor: default;
+        transition: color 0.3s ease;
+      }
+      .proj-title::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -2px;
+        height: 1px;
+        width: 0%;
+        background: currentColor;
+        transition: width 0.4s cubic-bezier(0.2, 0.9, 0.3, 1);
+      }
+      .proj-title.is-hovering {
+        color: #a2472f;
+      }
+      .proj-title.is-hovering::after {
+        width: 100%;
+      }
+
+      /* ---- Floating cursor preview ---- */
+      #hoverPreview {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 240px;
+        height: 170px;
+        z-index: 80;
+        pointer-events: none;
+        border-radius: 2px;
+        border: 1px solid #dcd1b8;
+        background: #fbf7ee;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        opacity: 0;
+        box-shadow: 8px 10px 0 rgba(43, 36, 32, 0.12);
+        transition: opacity 0.3s ease;
+      }
+      #hoverPreview.is-visible {
+        opacity: 1;
+      }
+      #hoverPreview .hp-tint {
+        position: absolute;
+        inset: 0;
+        opacity: 0.14;
+      }
+      #hoverPreview .hp-mark {
+        position: relative;
+        font-style: italic;
+        font-size: 2.75rem;
+      }
+      #hoverPreview .hp-year {
+        position: absolute;
+        bottom: 10px;
+        right: 14px;
+        font-family: "JetBrains Mono", monospace;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        color: #6b6156;
+      }
+      @media (hover: none), (pointer: coarse) {
+        #hoverPreview {
+          display: none !important;
+        }
+      }
+      @media (max-width: 767px) {
+        #cursorDot {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body class="font-body text-ink antialiased">
+    <!-- NAV -->
+    <header
+      class="fixed top-0 inset-x-0 z-50 backdrop-blur-sm bg-cream/80 border-b hairline"
+    >
+      <div
+        class="max-w-5xl mx-auto px-6 md:px-8 h-16 flex items-center justify-between"
+      >
+        <a href="#top" class="font-display italic text-lg tracking-tight"
+          >Arta Hendrawan</a
+        >
+        <nav
+          class="hidden md:flex items-center gap-8 font-mono text-xs uppercase tracking-widest text-inksoft"
+        >
+          <a
+            href="#tentang"
+            class="link-draw hover:text-brick transition-colors"
+            >About</a
+          >
+          <a href="#karya" class="link-draw hover:text-brick transition-colors"
+            >Project</a
+          >
+          <!-- <a
+            href="#pengalaman"
+            class="link-draw hover:text-brick transition-colors"
+            >Pengalaman</a
+          > -->
+          <a href="#kontak" class="link-draw hover:text-brick transition-colors"
+            >Contact</a
+          >
+        </nav>
+        <button
+          id="menuBtn"
+          aria-label="Buka menu"
+          aria-expanded="false"
+          class="md:hidden relative z-[70] flex flex-col justify-center gap-[5px] w-9 h-9"
+        >
+          <span
+            class="burger-top block w-5 h-px bg-ink mx-auto transition-transform duration-300 ease-out"
+          ></span>
+          <span
+            class="burger-mid block w-5 h-px bg-ink mx-auto transition-opacity duration-200 ease-out"
+          ></span>
+          <span
+            class="burger-bot block w-5 h-px bg-ink mx-auto transition-transform duration-300 ease-out"
+          ></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Overlay -->
+    <div
+      id="menuOverlay"
+      class="fixed inset-0 bg-ink/40 backdrop-blur-[2px] z-[60] opacity-0 pointer-events-none transition-opacity duration-400 md:hidden"
+    ></div>
+
+    <!-- Sidebar -->
+    <aside
+      id="mobileMenu"
+      class="fixed top-0 right-0 h-full w-[78%] max-w-xs bg-paper z-[65] border-l hairline translate-x-full transition-transform duration-500 ease-[cubic-bezier(.65,0,.35,1)] md:hidden flex flex-col"
+    >
+      <div class="h-16 flex items-center px-6 border-b hairline">
+        <span class="font-mono text-xs uppercase tracking-widest text-inksoft"
+          >Menu</span
+        >
+      </div>
+      <nav class="flex flex-col px-6 py-10 gap-1">
+        <a
+          href="#tentang"
+          data-i="0"
+          style="--i: 0"
+          class="side-link font-display italic text-3xl py-3 border-b hairline text-ink"
+          >About</a
+        >
+        <a
+          href="#karya"
+          data-i="1"
+          style="--i: 1"
+          class="side-link font-display italic text-3xl py-3 border-b hairline text-ink"
+          >Project</a
+        >
+        <!-- <a
+          href="#pengalaman"
+          data-i="2"
+          style="--i: 2"
+          class="side-link font-display italic text-3xl py-3 border-b hairline text-ink"
+          >Pengalaman</a
+        > -->
+        <a
+          href="#kontak"
+          data-i="3"
+          style="--i: 3"
+          class="side-link font-display italic text-3xl py-3 text-ink"
+          >Contact</a
+        >
+      </nav>
+      <div class="mt-auto px-6 py-6 border-t hairline">
+        <p class="note text-xl">sampai jumpa di bawah &darr;</p>
+      </div>
+    </aside>
+
+    <!-- HERO -->
+    <section
+      id="top"
+      class="max-w-5xl mx-auto px-6 md:px-8 pt-36 pb-24 md:pt-44 md:pb-32"
+    >
+      <div
+        class="grid md:grid-cols-[1.3fr_0.9fr] gap-12 md:gap-10 items-center"
+      >
+        <div>
+          <p
+            class="font-mono text-xs uppercase tracking-[0.25em] text-brick mb-6 fade-up"
+            style="animation-delay: 0.1s"
+          >
+            Web Developer &mdash; Bali, Indonesia
+          </p>
+          <h1
+            id="heroTitle"
+            class="font-display italic font-light text-[12vw] md:text-[4.4rem] leading-[0.95] tracking-tight"
+            aria-label="Hi, Im Arta Hendrawan"
+          >
+            <!-- filled by JS with per-letter spans -->
+          </h1>
+          <div class="mt-10 flex flex-col gap-8">
+            <div
+              class="flex items-center gap-3 fade-up"
+              style="animation-delay: 1.25s"
+            >
+              <span class="relative flex h-2 w-2">
+                <span
+                  class="animate-ping absolute inline-flex h-full w-full rounded-full bg-olive opacity-75"
+                ></span>
+                <span
+                  class="relative inline-flex rounded-full h-2 w-2 bg-olive"
+                ></span>
+              </span>
+              <span
+                class="font-mono text-xs uppercase tracking-widest text-inksoft"
+                >Open To Work</span
+              >
+            </div>
+          </div>
+        </div>
+
+        <!-- Photo -->
+        <div
+          class="relative mx-auto md:mx-0 w-full max-w-[320px] fade-up"
+          style="animation-delay: 0.4s"
+        >
+          <div class="tilt-wrap relative">
+            <!-- orbiting accents -->
+            <div
+              class="absolute -top-6 -left-6 w-full h-full orbit-dot pointer-events-none hidden md:block"
+            >
+              <span
+                class="absolute top-0 left-0 w-2.5 h-2.5 rounded-full bg-brick"
+              ></span>
+            </div>
+            <div
+              class="absolute -bottom-4 -right-4 w-full h-full orbit-dot-rev pointer-events-none hidden md:block"
+            >
+              <span
+                class="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-olive"
+              ></span>
+            </div>
+
+            <span
+              class="note absolute -top-8 -right-6 text-xl bob z-20 hidden sm:block"
+              >itu saya!</span
+            >
+
+            <div id="tiltCard" class="tilt-card relative">
+              <!-- offset shadow card -->
+              <div
+                class="absolute inset-0 translate-x-3 translate-y-3 bg-brick/25 rounded-sm tilt-shadow"
+              ></div>
+              <!-- drawn frame -->
+              <svg
+                class="absolute -inset-2 w-[calc(100%+16px)] h-[calc(100%+16px)] pointer-events-none"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+              >
+                <rect
+                  x="1"
+                  y="1"
+                  width="98"
+                  height="98"
+                  fill="none"
+                  stroke="#A2472F"
+                  stroke-width="0.6"
+                  class="frame-line"
+                />
+              </svg>
+              <div
+                class="tilt-photo relative aspect-[4/5] border hairline bg-paper overflow-hidden rounded-sm"
+              >
+                <img
+                  src="/image/profile.jpg"
+                  alt="Potret diri"
+                  class="w-full h-full object-cover grayscale-[15%] contrast-[1.05]"
+                />
+              </div>
+            </div>
+          </div>
+          <p
+            class="font-mono text-[11px] text-inksoft text-center mt-5 tracking-widest uppercase fade-up"
+            style="animation-delay: 1.4s"
+          >
+            Denpasar &middot; 2026
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TENTANG -->
+    <section
+      id="tentang"
+      class="max-w-5xl mx-auto px-6 md:px-8 py-20 md:py-28 border-t hairline reveal"
+    >
+      <div class="grid md:grid-cols-[1fr_1.4fr] gap-10 md:gap-16">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-inksoft"
+            >Tentang</span
+          >
+          <p class="note text-2xl mt-3">masih belajar setiap hari :)</p>
+        </div>
+        <div class="space-y-5 text-lg leading-relaxed text-ink/90">
+          <p>
+            Halo, saya Arta Hendrawan. Saya adalah seorang Web Developer dan
+            mahasiswa IT yang berfokus pada penciptaan antarmuka pengguna yang
+            bersih, minimalis, dan fungsional. Berpengalaman dengan ekosistem
+            modern seperti React, Next.js, dan Tailwind CSS, saya senang
+            merancang dan membangun aplikasi web interaktif yang memberikan
+            pengalaman optimal bagi pengguna.
+          </p>
+
+          <dl
+            class="grid grid-cols-3 gap-6 pt-6 mt-2 border-t hairline font-mono text-sm"
+          >
+            <div>
+              <dt class="text-inksoft mb-1">Pengalaman</dt>
+              <dd class="text-ink text-base">3 Tahun</dd>
+            </div>
+            <div>
+              <dt class="text-inksoft mb-1">Proyek</dt>
+              <dd class="text-ink text-base">6 Selesai</dd>
+            </div>
+            <div>
+              <dt class="text-inksoft mb-1">Basis</dt>
+              <dd class="text-ink text-base">Denpasar</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- KARYA -->
+    <section
+      id="karya"
+      class="max-w-5xl mx-auto px-6 md:px-8 py-20 md:py-28 border-t hairline"
+    >
+      <div class="flex items-end justify-between mb-14 reveal">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-inksoft"
+            >Projectn</span
+          >
+          <h2 class="font-display italic text-4xl md:text-5xl mt-2">
+            Beberapa proyek terakhir
+          </h2>
+        </div>
+      </div>
+
+      <div class="space-y-20 md:space-y-28">
+        <!-- Project 1 -->
+        <article
+          class="grid md:grid-cols-2 gap-8 md:gap-14 items-center reveal"
+        >
+          <div
+            class="proj-frame group aspect-[4/3] bg-paper border hairline rounded-sm flex items-center justify-center overflow-hidden"
+          >
+            <img
+              src="/image/project/zentix.webp"
+              alt=""
+              class="object-cover bg-cover"
+            />
+          </div>
+          <div>
+            <p class="font-mono text-xs text-inksoft mb-2">
+              2026 &mdash; Website Event Management
+            </p>
+            <h3
+              class="proj-title font-display text-3xl mb-3 w-fit"
+              data-mark="Zentix"
+              data-year="2024"
+              data-tint="brick"
+            >
+              Zentix
+            </h3>
+            <p class="text-inksoft leading-relaxed mb-5">
+              ZenTix adalah sebuah platform digital pemesanan tiket acara (event
+              ticketing). Aplikasi ini dirancang untuk memudahkan pengguna dalam
+              menemukan, memilih, dan membeli tiket berbagai acara favorit
+              mereka secara online dengan proses yang cepat dan praktis.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span
+                class="tag-hop font-mono text-xs px-3 py-1 border hairline rounded-full text-inksoft"
+                >Riset produk</span
+              >
+              <span
+                class="tag-hop font-mono text-xs px-3 py-1 border hairline rounded-full text-inksoft"
+                >Sistem desain</span
+              >
+              <span
+                class="tag-hop font-mono text-xs px-3 py-1 border hairline rounded-full text-inksoft"
+                >Web Development</span
+              >
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 2 -->
+        <article
+          class="grid md:grid-cols-2 gap-8 md:gap-14 items-center reveal"
+        >
+          <div
+            class="proj-frame group md:order-2 aspect-[4/3] bg-paper border object-cover hairline rounded-sm flex items-center justify-center overflow-hidden"
+          >
+            <img
+              src="/image/project/kbssms.webp"
+              alt=""
+              class="object-cover bg-cover"
+            />
+          </div>
+          <div class="md:order-1">
+            <p class="font-mono text-xs text-inksoft mb-2">
+              2026 &mdash; Company Profile
+            </p>
+            <h3
+              class="proj-title font-display text-3xl mb-3 w-fit"
+              data-mark="KBS SMS School"
+              data-year="2023"
+              data-tint="olive"
+            >
+              KBS SMS School
+            </h3>
+            <p class="text-inksoft leading-relaxed mb-5">
+              KBS SMS adalah sebuah website company profile yang dirancang untuk
+              merepresentasikan identitas dan layanan perusahaan secara digital.
+              Website ini berfokus pada penyampaian informasi yang jelas,
+              profesional, dan mudah diakses oleh klien maupun calon mitra
+              bisnis.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span
+                class="tag-hop font-mono text-xs px-3 py-1 border hairline rounded-full text-inksoft"
+                >UX</span
+              >
+              <span
+                class="tag-hop font-mono text-xs px-3 py-1 border hairline rounded-full text-inksoft"
+                >Desain web</span
+              >
+              <span
+                class="tag-hop font-mono text-xs px-3 py-1 border hairline rounded-full text-inksoft"
+                >Web Development</span
+              >
+            </div>
+          </div>
+        </article>
+
+        <!-- Project 3 -->
+        <article
+          class="grid md:grid-cols-2 gap-8 md:gap-14 items-center reveal"
+        >
+          <div
+            class="proj-frame group aspect-[4/3] bg-paper border hairline rounded-sm flex items-center justify-center overflow-hidden"
+          >
+            <img
+              src="/image/project/ecosky.webp"
+              alt=""
+              class="object-cover bg-cover"
+            />
+          </div>
+          <div>
+            <p class="font-mono text-xs text-inksoft mb-2">
+              2026 &mdash; Company Profile
+            </p>
+            <h3
+              class="proj-title font-display text-3xl mb-3 w-fit"
+              data-mark="EcoSky"
+              data-year="2022"
+              data-tint="ink"
+            >
+              EcoSky
+            </h3>
+            <p class="text-inksoft leading-relaxed mb-5">
+              EcoSky merupakan aplikasi informatif yang dirancang untuk membantu
+              pengguna memantau kondisi lingkungan secara real-time. Dengan
+              antarmuka yang bersih dan mudah dipahami, platform ini menyajikan
+              data yang akurat untuk mendukung aktivitas sehari-hari pengguna,
+              sekaligus meningkatkan kesadaran terhadap kondisi alam sekitar.
+            </p>
+            <div class="flex flex-wrap gap-2">
+              <span
+                class="tag-hop font-mono text-xs px-3 py-1 border hairline rounded-full text-inksoft"
+                >UX</span
+              >
+              <span
+                class="tag-hop font-mono text-xs px-3 py-1 border hairline rounded-full text-inksoft"
+                >Desain web</span
+              >
+              <span
+                class="tag-hop font-mono text-xs px-3 py-1 border hairline rounded-full text-inksoft"
+                >Web Development</span
+              >
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PENGALAMAN -->
+    <!-- <section
+      id="pengalaman"
+      class="max-w-5xl mx-auto px-6 md:px-8 py-20 md:py-28 border-t hairline reveal"
+    >
+      <span class="font-mono text-xs uppercase tracking-widest text-inksoft"
+        >Pengalaman</span
+      >
+      <h2 class="font-display italic text-4xl md:text-5xl mt-2 mb-14">
+        Perjalanan singkat
+      </h2>
+
+      <div
+        class="relative pl-8 md:pl-10 space-y-12 before:content-[''] before:absolute before:left-[3px] md:before:left-[5px] before:top-2 before:bottom-2 before:w-px before:bg-line"
+      >
+        <div class="relative tl-item">
+          <span
+            class="tl-dot absolute -left-8 md:-left-10 top-1.5 w-2.5 h-2.5 rounded-full bg-brick"
+          ></span>
+          <p class="font-mono text-xs text-inksoft mb-1">
+            2021 &mdash; 2024
+          </p>
+          <h3 class="font-display text-xl mb-1">Desainer Produk Lepas</h3>
+          <p class="text-inksoft leading-relaxed max-w-xl">
+            Bekerja langsung dengan founder di berbagai tahap, dari MVP sampai
+            seri A, fokus pada riset dan sistem desain.
+          </p>
+        </div>
+        <div class="relative tl-item">
+          <span
+            class="tl-dot absolute -left-8 md:-left-10 top-1.5 w-2.5 h-2.5 rounded-full bg-ink/30"
+          ></span>
+          <p class="font-mono text-xs text-inksoft mb-1">2019 &mdash; 2022</p>
+          <h3 class="font-display text-xl mb-1">
+            Desainer Produk Senior, Studio Kilas
+          </h3>
+          <p class="text-inksoft leading-relaxed max-w-xl">
+            Memimpin desain untuk tiga produk klien sekaligus, membangun panduan
+            tim desain internal pertama.
+          </p>
+        </div>
+        <div class="relative tl-item">
+          <span
+            class="tl-dot absolute -left-8 md:-left-10 top-1.5 w-2.5 h-2.5 rounded-full bg-ink/30"
+          ></span>
+          <p class="font-mono text-xs text-inksoft mb-1">2017 &mdash; 2019</p>
+          <h3 class="font-display text-xl mb-1">Desainer UI, Loka Digital</h3>
+          <p class="text-inksoft leading-relaxed max-w-xl">
+            Memulai karier di agensi kecil, mengerjakan situs dan aplikasi untuk
+            UMKM lokal.
+          </p>
+        </div>
+      </div>
+    </section> -->
+
+    <!-- KONTAK -->
+    <section
+      id="kontak"
+      class="max-w-5xl mx-auto px-6 md:px-8 py-24 md:py-32 border-t hairline reveal"
+    >
+      <div
+        class="flex flex-col md:flex-row md:items-end justify-between gap-10"
+      >
+        <div>
+          <span class="font-mono text-xs uppercase tracking-widest text-inksoft"
+            >Kontak</span
+          >
+          <h2
+            class="font-display italic text-5xl md:text-6xl mt-3 leading-[0.95]"
+          >
+            Let's Get In<br />Touch
+          </h2>
+        </div>
+        <div class="space-y-3">
+          <a
+            href="mailto:hello.artdev@gmail.com"
+            class="link-draw block font-mono text-sm pb-1 hover:text-brick transition-colors w-fit"
+            >hello.artdev@gmail.com &nbsp;&rarr;</a
+          >
+          <a
+            href="#"
+            class="link-draw block font-mono text-sm pb-1 hover:text-brick transition-colors w-fit"
+            >Instagram &nbsp;&rarr;</a
+          >
+          <a
+            href="https://www.linkedin.com/in/arta-hendrawan"
+            class="link-draw block font-mono text-sm pb-1 hover:text-brick transition-colors w-fit"
+            >LinkedIn &nbsp;&rarr;</a
+          >
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="border-t hairline">
+      <div
+        class="max-w-5xl mx-auto px-6 md:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-3 font-mono text-xs text-inksoft"
+      >
+        <p>&copy;Copyright 2026.</p>
+        <a href="#top" class="hover:text-brick transition-colors"
+          >Kembali ke atas &uarr;</a
+        >
+      </div>
+    </footer>
+
+    <!-- Floating project preview (desktop only) -->
+    <div id="hoverPreview" aria-hidden="true">
+      <div id="hpTint" class="hp-tint"></div>
+      <span id="hpMark" class="hp-mark font-display text-ink"></span>
+      <span id="hpYear" class="hp-year"></span>
+    </div>
+
+    <script>
+      // Mobile sidebar menu
+      const menuBtn = document.getElementById("menuBtn");
+      const mobileMenu = document.getElementById("mobileMenu");
+      const menuOverlay = document.getElementById("menuOverlay");
+
+      function openMenu() {
+        mobileMenu.classList.add("is-open");
+        menuOverlay.classList.add("is-open");
+        menuBtn.classList.add("is-open");
+        menuBtn.setAttribute("aria-expanded", "true");
+        menuBtn.setAttribute("aria-label", "Tutup menu");
+        document.body.style.overflow = "hidden";
+      }
+      function closeMenu() {
+        mobileMenu.classList.remove("is-open");
+        menuOverlay.classList.remove("is-open");
+        menuBtn.classList.remove("is-open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.setAttribute("aria-label", "Buka menu");
+        document.body.style.overflow = "";
+      }
+      menuBtn.addEventListener("click", () => {
+        mobileMenu.classList.contains("is-open") ? closeMenu() : openMenu();
+      });
+      menuOverlay.addEventListener("click", closeMenu);
+      mobileMenu
+        .querySelectorAll("a")
+        .forEach((a) => a.addEventListener("click", closeMenu));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+      });
+
+      // Scroll reveal (with stagger for grouped elements)
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("show");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 },
+      );
+      document
+        .querySelectorAll(".reveal")
+        .forEach((el) => observer.observe(el));
+
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+
+      // ---- Hero title: split into animated letters ----
+      const heroTitle = document.getElementById("heroTitle");
+      const heroText = heroTitle.getAttribute("aria-label");
+      if (!reduceMotion) {
+        let delay = 0.15;
+        heroTitle.innerHTML = heroText
+          .split(" ")
+          .map((word) => {
+            const letters = word
+              .split("")
+              .map((ch) => {
+                const span = `<span class="char" style="animation-delay:${delay.toFixed(2)}s">${ch}</span>`;
+                delay += 0.028;
+                return span;
+              })
+              .join("");
+            delay += 0.05;
+            return `<span class="inline-block whitespace-nowrap">${letters}</span>`;
+          })
+          .join(" ");
+      } else {
+        heroTitle.textContent = heroText;
+      }
+
+      // ---- Tilt 3D on hero photo ----
+      const tiltWrap = document.querySelector(".tilt-wrap");
+      const tiltCard = document.getElementById("tiltCard");
+      const tiltShadow = document.querySelector(".tilt-shadow");
+      if (tiltWrap && tiltCard && !reduceMotion) {
+        tiltWrap.addEventListener("mousemove", (e) => {
+          const rect = tiltWrap.getBoundingClientRect();
+          const x = (e.clientX - rect.left) / rect.width - 0.5;
+          const y = (e.clientY - rect.top) / rect.height - 0.5;
+          tiltCard.style.transform = `rotateY(${x * 16}deg) rotateX(${-y * 16}deg)`;
+          if (tiltShadow)
+            tiltShadow.style.transform = `translate(${18 + x * 10}px, ${18 + y * 10}px)`;
+        });
+        tiltWrap.addEventListener("mouseleave", () => {
+          tiltCard.style.transform = "rotateY(0deg) rotateX(0deg)";
+          if (tiltShadow) tiltShadow.style.transform = "translate(12px, 12px)";
+        });
+      }
+
+      // ---- Floating project preview that follows the cursor (desktop only) ----
+      const canHover = window.matchMedia(
+        "(hover: hover) and (pointer: fine)",
+      ).matches;
+      if (canHover) {
+        const hoverPreview = document.getElementById("hoverPreview");
+        const hpMark = document.getElementById("hpMark");
+        const hpYear = document.getElementById("hpYear");
+        const hpTint = document.getElementById("hpTint");
+        const tintColors = {
+          brick: "#A2472F",
+          olive: "#6B7350",
+          ink: "#2B2420",
+        };
+
+        let mouseX = -999,
+          mouseY = -999;
+        let curX = -999,
+          curY = -999;
+        let active = false;
+
+        window.addEventListener("mousemove", (e) => {
+          mouseX = e.clientX;
+          mouseY = e.clientY;
+        });
+
+        function loop() {
+          const ease = reduceMotion ? 1 : 0.16;
+          curX += (mouseX - curX) * ease;
+          curY += (mouseY - curY) * ease;
+          const scale = active ? 1 : 0.85;
+          const rotate = active ? -3 : 0;
+          hoverPreview.style.transform = `translate(${curX + 26}px, ${curY - 190}px) scale(${scale}) rotate(${rotate}deg)`;
+          requestAnimationFrame(loop);
+        }
+        loop();
+
+        document.querySelectorAll(".proj-title").forEach((title) => {
+          title.addEventListener("mouseenter", () => {
+            hpMark.textContent = title.dataset.mark;
+            hpYear.textContent = title.dataset.year;
+            hpTint.style.backgroundColor =
+              tintColors[title.dataset.tint] || tintColors.brick;
+            hpMark.style.color = tintColors[title.dataset.tint]
+              ? `${tintColors[title.dataset.tint]}`
+              : "#2B2420";
+            hpMark.style.opacity = 0.55;
+            hoverPreview.classList.add("is-visible");
+            title.classList.add("is-hovering");
+            active = true;
+          });
+          title.addEventListener("mouseleave", () => {
+            hoverPreview.classList.remove("is-visible");
+            title.classList.remove("is-hovering");
+            active = false;
+          });
+        });
+      }
+      if (window.matchMedia("(min-width: 768px)").matches && !reduceMotion) {
+        const dot = document.createElement("div");
+        dot.id = "cursorDot";
+        document.body.appendChild(dot);
+        window.addEventListener("mousemove", (e) => {
+          dot.style.left = e.clientX + "px";
+          dot.style.top = e.clientY + "px";
+          dot.classList.add("show");
+        });
+        document
+          .querySelectorAll("a, button, .tag-hop, .proj-frame")
+          .forEach((el) => {
+            el.addEventListener("mouseenter", () => dot.classList.add("grow"));
+            el.addEventListener("mouseleave", () =>
+              dot.classList.remove("grow"),
+            );
+          });
+      }
+    </script>
+  </body>
+</html>
